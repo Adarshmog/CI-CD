@@ -1,6 +1,9 @@
 - hosts: all
-  become: yes
-  become_user: adarshmoger
+  become: true 
+  
+  vars_files:
+    - vault.yml 
+
   tasks:
     - name: Copy WAR to Tomcat
       copy:

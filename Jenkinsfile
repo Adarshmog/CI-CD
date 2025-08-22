@@ -43,10 +43,13 @@ pipeline {
         stage('Deploy with Ansible') {
             steps {
                 dir('Ansible') { 
+                 withCredentials([string(credentialsId: 'ansible-vault-pass', variable: 'VAULT_PASS')]) {  
                         sh """
-                        ansible-playbook -i inventory playbook.yml -vvv
+                        ansible-playbook -i inventory playbook.yml \ 
+                          --vault-password-file <(echo "VAULT_PASS") 
                         """
                     }
+               }  
             }
         }
     }
