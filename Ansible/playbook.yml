@@ -1,0 +1,18 @@
+- hosts: all
+  become: yes
+  become_user: adarshmoger
+  tasks:
+    - name: Copy WAR to Tomcat
+      copy:
+        src: /var/lib/jenkins/workspace/ci-cd-sonar-jenkins-ansible/Amazon-Web/target/Amazon.war
+        dest: /home/adarshmoger/Tomcat/webapps
+        mode: '0644'
+        remote_src: yes
+
+    - name: Make Tomcat startup script executable
+      file:
+        path: "/home/adarshmoger/Tomcat/bin/startup.sh"
+        mode: '0755'
+
+    - name: Start Tomcat
+      shell: /home/adarshmoger/Tomcat/bin/startup.sh
