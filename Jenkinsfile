@@ -2,11 +2,11 @@ pipeline {
     agent any
 
     tools {
-        maven 'maven'
+        maven 'maven'     
     }
 
     environment {
-        SONAR_TOKEN = credentials('sonarqube')
+        SONAR_TOKEN = credentials('sonarqube') 
     }
 
     stages {
@@ -24,8 +24,8 @@ pipeline {
 
         stage('SonarQube Analysis') {
             steps {
-                withSonarQubeEnv('sonarqube') {
-                    sh 'mvn sonar:sonar -Dsonar.projectKey=devops_git'
+                    withSonarQubeEnv('sonarqube') {
+                        sh 'mvn sonar:sonar -Dsonar.projectKey=devops_git'
                 }
             }
         }
@@ -42,22 +42,12 @@ pipeline {
 
         stage('Deploy with Ansible') {
             steps {
-                dir('Ansible') {
-                    withCredentials([string(credentialsId: 'ansible-vault-pass', variable: 'VAULT_PASS')]) {
-                        sh '''
-                        # Create a temporary vault password file
-                        echo "$VAULT_PASS" > vault_pass.txt
-
-                        # Run ansible-playbook with the vault password file
-                        ansible-playbook -i inventory playbook.yml --vault-password-file vault_pass.txt
-
-                        # Cleanup
-                        rm -f vault_pass.txt
-                        '''
+                dir('Ansible') { 
+                        sh """
+                        ansible-playbook -i inventory playbook.yml -vvv
+                        """
                     }
-                }
             }
         }
     }
 }
-
